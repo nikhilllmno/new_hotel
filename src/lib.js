@@ -4,7 +4,6 @@ export const MEETINGS_PHONE = "(619) 555-0143";
 export const MEETINGS_PHONE_HREF = "tel:+16195550143";
 export const DIRECTIONS_URL =
   "https://www.google.com/maps/search/?api=1&query=Little+Italy+San+Diego+CA";
-export const INSTAGRAM_URL = "https://www.instagram.com/alderandtidehotel/";
 export const MAX_NIGHTS = 14;
 
 export function iso(d) {

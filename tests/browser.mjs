@@ -149,7 +149,6 @@ try {
       "Terms",
       "Careers",
       "Press",
-      "Instagram",
       "Credits",
     ])
       assert.equal(

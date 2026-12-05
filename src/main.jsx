@@ -8,9 +8,9 @@ import {
   Link,
   useLocation,
 } from "react-router-dom";
-import { ArrowUpRight, Instagram, Menu, Phone, X } from "lucide-react";
+import { ArrowUpRight, Menu, Phone, X } from "lucide-react";
 import { hotel } from "./config";
-import { DIRECTIONS_URL, INSTAGRAM_URL, PHONE, PHONE_HREF } from "./lib";
+import { DIRECTIONS_URL, PHONE, PHONE_HREF } from "./lib";
 import { ButtonLink } from "./ui";
 import Rooms from "./Rooms";
 import {
@@ -218,15 +218,6 @@ function Footer() {
               {hotel.emails.reservations}
             </a>
           </p>
-          <a
-            className="social"
-            href={INSTAGRAM_URL}
-            target="_blank"
-            rel="noreferrer"
-          >
-            <Instagram size={16} aria-hidden="true" /> Instagram
-            <span className="sr-only"> (opens in a new tab)</span>
-          </a>
         </div>
         <nav className="footer-links" aria-label="Footer">
           <h2>Explore</h2>
