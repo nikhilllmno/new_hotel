@@ -9,7 +9,15 @@ const results = [];
 try {
   for (const width of [320, 768, 1024]) {
     const page = await browser.newPage({ viewport: { width, height: 900 } });
-    for (const route of ["", "rooms", "meetings", "neighborhood", "contact"]) {
+    for (const route of [
+      "",
+      "rooms",
+      "meetings",
+      "neighborhood",
+      "contact",
+      "amenities",
+      "privacy",
+    ]) {
       await page.goto("http://localhost:4173/" + route);
       await page.evaluate(() => document.fonts.ready);
       assert.equal(

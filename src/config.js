@@ -1,51 +1,55 @@
 export const hotel = {
   name: "Alder & Tide",
+  phone: "(619) 555-0142",
   emails: {
     general: "hello@alderandtidehotel.example",
     reservations: "reservations@alderandtidehotel.example",
     meetings: "meetings@alderandtidehotel.example",
   },
-  proposedDomain: "alderandtidehotel.com",
 };
 export const rooms = [
   {
     name: "Classic King",
     image: "king",
     bed: "One king bed",
+    size: "325 sq ft",
     guests: 2,
     rate: 245,
     description:
-      "A quiet place to land. Rich wood, soft light, and an inviting king bed make the everyday feel a little more considered.",
-    amenities: "Reading nook · Walk-in shower · Coffee & tea",
+      "Walnut headboard, blackout drapes and a reading chair by the window. Our most popular room for one or two.",
+    amenities: "Walk-in shower · Desk · Coffee & tea",
   },
   {
     name: "Double Queen",
     image: "queen",
     bed: "Two queen beds",
+    size: "380 sq ft",
     guests: 4,
     rate: 285,
     description:
-      "Good company, room to unwind. An easygoing retreat for friends and families, with space to settle into your own rhythm.",
-    amenities: "Two queen beds · Generous storage · Coffee & tea",
+      "Two queen beds, a sofa and extra closet space. Works for a family weekend or colleagues traveling together.",
+    amenities: "Sofa · Desk · Coffee & tea",
   },
   {
     name: "Corner King",
     image: "corner",
     bed: "One king bed",
+    size: "420 sq ft",
     guests: 2,
     rate: 315,
     description:
-      "A little more light. A little more room. Our corner rooms invite slow mornings and afternoons with absolutely no agenda.",
-    amenities: "Corner setting · Lounge seating · Walk-in shower",
+      "Windows on two sides, a lounge chair and a bench at the foot of the bed. Higher floors, quieter streets.",
+    amenities: "Corner windows · Lounge seating · Walk-in shower",
   },
   {
     name: "Alder Suite",
     image: "suite",
     bed: "One king bed",
+    size: "610 sq ft",
     guests: 2,
     rate: 425,
     description:
-      "Make yourself at home. A restful bedroom and a separate place to linger, for longer weekends and special occasions alike.",
-    amenities: "Separate living area · King bedroom · Coffee & tea",
+      "A king bedroom, a separate sitting room and a dining table for four. Made for longer stays and special weekends.",
+    amenities: "Separate sitting room · Dining table · Coffee & tea",
   },
 ];

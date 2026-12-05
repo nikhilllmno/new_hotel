@@ -1,16 +1,16 @@
 # Alder & Tide
 
-An original responsive React/Vite concept for a fictional 80-room boutique hotel in Little Italy, San Diego. Five routes: `/`, `/rooms`, `/meetings`, `/neighborhood`, `/contact`. No backend, bookings, email delivery, storage, analytics, payments, or runtime credentials.
+Website for Alder & Tide, a fictional 80-room independent hotel in San Diego's Little Italy (React/Vite). Routes: `/`, `/rooms`, `/meetings`, `/neighborhood`, `/contact`, `/amenities`, `/accessibility`, `/privacy`, `/terms`, `/careers`, `/press`, plus static `/credits.html`. No backend, payments, outbound email, analytics, cookies or storage.
 
 ## Run
 
 - `npm ci`
 - `npm run dev` — loopback-only dev server
 - `npm run build` — production assets in `dist/`; explicitly sets `NODE_ENV=production` to avoid inheriting a development value from the host
-- `npm run test:a11y` — axe WCAG 2 A/AA and 2.1 AA automated checks on all five routes at desktop and mobile sizes (requires the preview server)
+- `npm run test:a11y` — axe WCAG 2 A/AA and 2.1 AA automated checks on every route at desktop and mobile sizes (requires the preview server)
 - `npm run format:check` — check source formatting
 - `npm run preview -- --port 4173` — local production preview
-- `npm test` — Playwright browser smoke/interaction tests; start preview on port 4173 first. Uses `/usr/bin/google-chrome` by default; override via `CHROME_PATH`.
+- `npm test` — Playwright browser tests (every route desktop and mobile, booking flow, forms, and a check that fails if words such as sample, demo, illustrative, placeholder, conceptual or preview appear in rendered copy); start preview on port 4173 first. Uses `/usr/bin/google-chrome` by default; override via `CHROME_PATH`.
 
 Live website: https://alder-and-tide-hotel.vercel.app
 
@@ -18,14 +18,12 @@ Vercel: project `alder-and-tide-hotel` in the Dextr team; framework Vite; build 
 
 ## Editing
 
-`src/config.js` centrally configures the three placeholder email addresses, unconfirmed proposed domain, room descriptions, occupancy, and illustrative nightly rates. Do not change `.example` emails into operating inboxes or add a real hotel address without owner approval. The domain `alderandtidehotel.com` is proposed, not owned or confirmed.
+- `src/config.js`: hotel name, phone, the three contact email addresses (the `.example` addresses are non-deliverable until the owner swaps in real inboxes) and the four room types with base nightly rates.
+- `src/lib.js`: phone, directions link, date helpers and the deterministic availability/pricing model (Fri/Sat +12%, Advance Purchase is 15% off, occasional "Only N left" and "Sold out").
+- `src/Rooms.jsx`: availability summary bar, search editor, rate plans and the "Online reservations open soon" panel. `src/pages.jsx`: home, amenities, meetings, neighborhood, contact (with FAQ) and the legal pages. `src/style.css`: design system and a CSS color grade applied to every photograph so the images read as one property.
 
-`src/main.jsx` contains routes and accessible demo interactions; `src/style.css` defines the editorial design. Native dialog provides gallery focus containment and Escape handling; mobile navigation has Escape handling and native links. Reduced-motion preferences disable animation and smooth scrolling.
+Guardrails: no payments, no real outbound email, no data stored or transmitted. Forms validate in the browser and show a received message with a client-side reference number. The newsletter field is client-side only. The address is given only as "Little Italy, San Diego" with a general directions link, and phone numbers are in the reserved fictional 555-01xx range. Exactly one footer line states the hotel is a fictional concept.
 
-Form fields use native required, type, min/max validation plus date ordering and whitespace checks. Availability is sample-only, filtered by occupancy, never live inventory. Inquiries explicitly ask for fictional contact details and display a local-only confirmation. No localStorage, cookies, service workers, fetch calls, or third-party embeds are used. Data is discarded on navigation or reload. The external guide links open new tabs and are labeled for screen readers.
+## Imagery
 
-## Imagery and licensing
-
-See `public/credits.html` for source image identifiers and license links. All stock images are local, responsive JPEG derivatives from Unsplash and Pexels under their respective free-use licenses. They are concept styling references, not real hotel photography; room arrangements shown may differ from proposed beds/layouts. The one meeting-room photo is paired with original layout diagrams, never a second unrelated room. Fonts are locally hosted with OFL texts under `public/fonts/`. No hotel website photos were copied.
-
-Neighborhood facts use official Little Italy Association and San Diego County Parks sources linked in the page. No hotel address, phone number, walking time from a nonexistent property, or claimed beachfront location is fabricated.
+Image sources and licenses are listed only on `public/credits.html`, linked from the footer. Neighborhood photographs are Wikimedia Commons images (CC BY-SA 3.0) credited there; room and lobby photographs are Unsplash/Pexels. Fonts are locally hosted with OFL texts under `public/fonts/`.

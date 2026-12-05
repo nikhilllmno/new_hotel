@@ -13,7 +13,19 @@ try {
       reducedMotion: "reduce",
     });
     const page = await context.newPage();
-    for (const route of ["", "rooms", "meetings", "neighborhood", "contact"]) {
+    for (const route of [
+      "",
+      "rooms",
+      "meetings",
+      "neighborhood",
+      "contact",
+      "amenities",
+      "accessibility",
+      "privacy",
+      "terms",
+      "careers",
+      "press",
+    ]) {
       await page.goto(`http://localhost:4173/${route}`);
       await page.evaluate(() => document.fonts.ready);
       const report = await new AxeBuilder({ page })
