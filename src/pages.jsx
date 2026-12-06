@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import {
   ArrowUpRight,
   Presentation,
@@ -23,11 +23,8 @@ import {
   MEETINGS_PHONE_HREF,
   PHONE,
   PHONE_HREF,
-  addDays,
-  money,
   today,
 } from "./lib";
-import { SearchFields, readSearch } from "./Rooms";
 import {
   ButtonLink,
   Eyebrow,
@@ -36,32 +33,6 @@ import {
   PageIntro,
   Photo,
 } from "./ui";
-
-function BookingBar() {
-  const navigate = useNavigate();
-  const [value, setValue] = useState(() => readSearch(new URLSearchParams()));
-  return (
-    <section className="home-booking wrap" aria-label="Check availability">
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          const q = new URLSearchParams({
-            checkin: value.checkin,
-            checkout: value.checkout,
-            adults: value.adults,
-            children: value.children,
-          });
-          navigate(`/rooms?${q}#availability`);
-        }}
-      >
-        <SearchFields value={value} onChange={setValue} idPrefix="home" />
-        <button className="button">
-          Check availability <ArrowUpRight size={16} />
-        </button>
-      </form>
-    </section>
-  );
-}
 
 export function Home() {
   return (
@@ -80,8 +51,8 @@ export function Home() {
             door.
           </p>
           <div className="actions">
-            <ButtonLink to="/rooms#availability" light>
-              See rooms and rates
+            <ButtonLink to="/rooms" light>
+              Explore Rooms
             </ButtonLink>
             <Link className="hero-link" to="/meetings">
               Plan a meeting <ArrowUpRight size={17} />
@@ -89,7 +60,6 @@ export function Home() {
           </div>
         </div>
       </section>
-      <BookingBar />
       <section className="intro-simple wrap">
         <h2>Walnut, linen, and a lobby worth lingering in.</h2>
         <div>
@@ -111,18 +81,16 @@ export function Home() {
         <div className="section-head">
           <h2>Rooms & suites</h2>
           <Link className="text-link" to="/rooms">
-            All rooms and rates <ArrowUpRight size={17} />
+            Explore Rooms <ArrowUpRight size={17} />
           </Link>
         </div>
         <div className="room-cards">
           {rooms.map((r) => (
-            <Link to="/rooms#availability" key={r.name} className="room-card">
+            <Link to="/rooms" key={r.name} className="room-card">
               <Photo name={r.image} alt={`${r.name} bedroom`} />
               <h3>{r.name}</h3>
               <p>
                 {r.bed} · Sleeps {r.guests}
-                <br />
-                From {money(r.rate)} per night
               </p>
             </Link>
           ))}
@@ -648,7 +616,7 @@ const faq = [
   ],
   [
     "What is the cancellation policy?",
-    "Flexible rates can be canceled free of charge until 48 hours before arrival. Advance Purchase rates save 15% and are non-refundable.",
+    "Please contact our reservations team for current rates and cancellation policies.",
   ],
   [
     "Is there a minimum age to check in?",
@@ -959,11 +927,11 @@ const legal = {
     body: [
       [
         "Using this website",
-        "The content on this website is provided for general information about Alder & Tide. Rates and availability shown are subject to change and are confirmed by our reservations team.",
+        "The content on this website is provided for general information about Alder & Tide. Please contact our reservations team for current rates and stay policies.",
       ],
       [
         "Reservations",
-        "Rates are in US dollars and exclude taxes and fees. Flexible rates can be canceled until 48 hours before arrival. Advance Purchase rates are non-refundable. Guests must be 21 or older to check in.",
+        "Contact our reservations team for rates, applicable taxes and fees, and cancellation policies before arranging your stay. Guests must be 21 or older to check in.",
       ],
       [
         "Content",

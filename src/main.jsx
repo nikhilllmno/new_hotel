@@ -10,7 +10,7 @@ import {
 } from "react-router-dom";
 import { ArrowUpRight, Menu, Phone, X } from "lucide-react";
 import { hotel } from "./config";
-import { DIRECTIONS_URL, PHONE, PHONE_HREF } from "./lib";
+import { DIRECTIONS_URL, PHONE, PHONE_HREF, reservationEmail } from "./lib";
 import { ButtonLink } from "./ui";
 import Rooms from "./Rooms";
 import {
@@ -109,9 +109,9 @@ function App() {
           <a className="nav-phone" href={PHONE_HREF}>
             <Phone size={14} aria-hidden="true" /> {PHONE}
           </a>
-          <Link className="nav-cta" to="/rooms#availability">
+          <a className="nav-cta" href={reservationEmail()}>
             Book Now
-          </Link>
+          </a>
         </nav>
       </header>
       <main id="main" tabIndex="-1">
@@ -221,7 +221,7 @@ function Footer() {
         </div>
         <nav className="footer-links" aria-label="Footer">
           <h2>Explore</h2>
-          <Link to="/rooms">Rooms & rates</Link>
+          <Link to="/rooms">Rooms</Link>
           <Link to="/amenities">Amenities</Link>
           <Link to="/meetings">Meetings</Link>
           <Link to="/neighborhood">Neighborhood</Link>

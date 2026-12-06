@@ -1,6 +1,7 @@
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { hotel, rooms } from "../src/config.js";
 const out = "test-results";
 const base = "http://localhost:4173";
 fs.mkdirSync(out, { recursive: true });
@@ -29,13 +30,6 @@ const appRoutes = [
 const staticRoutes = ["credits.html"];
 const forbidden =
   /\b(sample|samples|demo|demos|illustrative|placeholder|placeholders|conceptual|preview|previews|not to scale|made-up|mock|mockup|dummy)\b/i;
-const iso = (d) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-const plus = (n) => {
-  const d = new Date();
-  d.setDate(d.getDate() + n);
-  return iso(d);
-};
 async function allCopy(page) {
   return page.evaluate(() => {
     const parts = [document.title, document.body.innerText];
@@ -200,102 +194,59 @@ try {
         "mobile: navigation links, close on route change, Escape and focus return pass",
       );
     }
-    // ---- Rooms: booking behavior
-    await page.goto(`${base}/rooms`);
-    const summary = page.locator(".summary-bar");
-    const text = await summary.innerText();
-    assert.match(text, /1 night · 2 guests/);
-    const articles = page.locator(".room-detail");
-    assert.equal(await articles.count(), 4);
-    for (const a of await articles.all()) {
-      const plans = await a.locator(".plan").count();
-      const soldOut = await a.getByText("Sold out for these dates").count();
-      assert.ok(plans === 2 || soldOut === 1, "two rate plans or sold-out");
-      if (plans) {
-        const t = await a.innerText();
-        assert.match(t, /Flexible/);
-        assert.match(t, /Advance Purchase/);
-        assert.match(t, /Save 15%/);
-        assert.match(t, /plus taxes and fees/);
-        assert.match(t, /total for 1 night/);
+    // Room browsing never offers an online booking flow, even on old URLs.
+    for (const route of [
+      "/",
+      "/rooms",
+      "/rooms?checkin=2030-05-10&checkout=2030-05-12&adults=4&children=3#availability",
+      "/rooms?checkin=invalid&checkout=invalid",
+    ]) {
+      await page.goto(`${base}${route}`);
+      await page.locator("h1").waitFor();
+      assert.equal(
+        await page
+          .locator(
+            'main input[type="date"], main select, .home-booking, #availability, .summary-bar, .plan, .badge, dialog',
+          )
+          .count(),
+        0,
+      );
+      assert.equal(
+        await page
+          .getByRole("button", {
+            name: /reserve|check availability|update stay/i,
+          })
+          .count(),
+        0,
+      );
+      assert.equal(await page.locator('a[href*="#availability"]').count(), 0);
+      assert.doesNotMatch(
+        await page.locator("main").innerText(),
+        /Flexible|Advance Purchase|Only \d left|Sold out|total for \d/,
+      );
+      if (route.startsWith("/rooms")) {
+        assert.equal(await page.locator(".room-detail").count(), rooms.length);
+        for (const room of rooms) {
+          const card = page.locator(".room-detail").filter({
+            has: page.getByRole("heading", { name: room.name, exact: true }),
+          });
+          assert.ok((await card.innerText()).includes(room.description));
+          assert.ok((await card.innerText()).includes(room.amenities));
+          const href = await card
+            .getByRole("link", {
+              name: `Email reservations about ${room.name}`,
+            })
+            .getAttribute("href");
+          const email = new URL(href);
+          assert.equal(email.protocol, "mailto:");
+          assert.equal(email.pathname, hotel.emails.reservations);
+          assert.ok(email.searchParams.get("subject").includes(room.name));
+        }
       }
     }
-    assert.equal(
-      await page.locator("input[type=date]").count(),
-      0,
-      "search form is collapsed until Edit",
-    );
-    await summary.getByRole("button", { name: "Edit" }).click();
-    const ci = page.getByLabel("Check-in", { exact: true });
-    const co = page.getByLabel("Check-out", { exact: true });
-    assert.equal(await ci.inputValue(), plus(0));
-    assert.equal(await co.inputValue(), plus(1));
-    assert.equal(await ci.getAttribute("min"), plus(0), "past dates disabled");
-    await ci.fill("2030-05-10");
-    assert.equal(await co.inputValue(), "2030-05-11", "checkout auto-set");
-    await co.fill("2030-05-12");
-    await page.getByLabel("Adults").selectOption("4");
-    await page.getByRole("button", { name: "Update stay" }).click();
-    await page.waitForFunction(() =>
-      document
-        .querySelector(".summary-bar")
-        ?.innerText.includes("2 nights · 4 guests"),
-    );
-    assert.equal(
-      await articles.count(),
-      1,
-      "four guests fit only Double Queen",
-    );
-    assert.match(await articles.first().innerText(), /Double Queen/);
-    await page.screenshot({
-      path: `${out}/${device}-availability.png`,
-      fullPage: true,
-    });
-    await page.getByRole("button", { name: "Edit" }).click();
-    await page.getByLabel("Adults").selectOption("2");
-    await page.getByLabel("Children").selectOption("1");
-    await page.getByLabel("Check-in", { exact: true }).fill("2030-05-14");
-    await page.getByLabel("Check-out", { exact: true }).fill("2030-05-30");
-    await page.getByRole("button", { name: "Update stay" }).click();
-    await page.getByRole("alert").waitFor();
-    await page.getByLabel("Check-out", { exact: true }).fill("2030-05-16");
-    await page.getByRole("button", { name: "Update stay" }).click();
-    await page.waitForFunction(() =>
-      document
-        .querySelector(".summary-bar")
-        ?.innerText.includes("2 nights · 3 guests"),
-    );
     results.push(
-      `${device}: rooms summary bar, Edit, defaults, min date, auto checkout, guest picker, 14-night limit pass`,
+      `${device}: no room booking controls, rate plans or stock; legacy query URLs show all rooms with configured email links`,
     );
-    // reserve flow
-    const reserve = page.locator(".plan .button").first();
-    if (await reserve.count()) {
-      await reserve.click();
-      await page.getByRole("dialog").waitFor();
-      const d = await page.getByRole("dialog").innerText();
-      assert.match(d, /Online reservations open soon/);
-      assert.match(d, /\(619\) 555-0142/);
-      await page.screenshot({ path: `${out}/${device}-reserve.png` });
-      await page.keyboard.press("Escape");
-      assert.equal(await page.getByRole("dialog").count(), 0);
-      results.push(
-        `${device}: Reserve opens call/email panel and closes with Escape`,
-      );
-    }
-    // sold-out / low-stock states appear across dates
-    let seenOut = false;
-    let seenLow = false;
-    for (let i = 0; i < 40 && !(seenOut && seenLow); i++) {
-      await page.goto(
-        `${base}/rooms?checkin=${plus(i)}&checkout=${plus(i + 2)}`,
-      );
-      await page.locator(".room-detail").first().waitFor();
-      seenOut ||= (await page.locator(".badge.out").count()) > 0;
-      seenLow ||= (await page.locator(".badge.low").count()) > 0;
-    }
-    assert.ok(seenOut && seenLow, "Sold out and Only N left states occur");
-    results.push(`${device}: 'Only N left' and 'Sold out' states occur`);
     // gallery
     await page.goto(`${base}/rooms`);
     const enlarge = page.getByRole("button", {
@@ -397,29 +348,37 @@ try {
     results.push(
       `${device}: meetings RFP validation, capacity limit, proposal confirmation and both layout diagrams pass`,
     );
-    // header Book Now deep link
-    await page.goto(`${base}/`);
-    if (device === "mobile")
-      await page.getByRole("button", { name: "Menu", exact: true }).click();
-    await page
-      .locator("header")
-      .getByRole("link", { name: "Book Now" })
-      .click();
-    await page.waitForURL("**/rooms#availability");
-    await page.waitForFunction(
-      () =>
-        document.getElementById("availability").getBoundingClientRect().top <
-        innerHeight - 100,
+    // Book Now is a native email link on Home and Rooms; do not launch an email client.
+    for (const route of ["/", "/rooms"]) {
+      await page.goto(`${base}${route}`);
+      if (device === "mobile")
+        await page.getByRole("button", { name: "Menu", exact: true }).click();
+      const book = page
+        .locator("header")
+        .getByRole("link", { name: "Book Now", exact: true });
+      assert.equal(await book.isVisible(), true);
+      const email = new URL(await book.getAttribute("href"));
+      assert.equal(email.protocol, "mailto:");
+      assert.equal(email.pathname, hotel.emails.reservations);
+      assert.equal(
+        email.searchParams.get("subject"),
+        "Stay inquiry at Alder & Tide",
+      );
+    }
+    for (const route of ["/contact", "/terms"]) {
+      await page.goto(`${base}${route}`);
+      assert.doesNotMatch(
+        await page.locator("main").textContent(),
+        /Flexible rates|Advance Purchase|48 hours before arrival|save 15%/i,
+      );
+      assert.match(
+        await page.locator("main").textContent(),
+        /contact.*reservations.*rates/i,
+      );
+    }
+    results.push(
+      `${device}: Home/Rooms Book Now opens configured mailto; FAQ and terms defer rates/policies to reservations`,
     );
-    // home booking bar hands off to rooms
-    await page.goto(`${base}/`);
-    await page
-      .locator(".home-booking")
-      .getByRole("button", { name: /Check availability/ })
-      .click();
-    await page.waitForURL("**/rooms?*");
-    await page.locator(".room-detail").first().waitFor();
-    results.push(`${device}: Book Now deep link and home booking bar pass`);
     assert.equal(
       await page.evaluate(() => localStorage.length + sessionStorage.length),
       0,
